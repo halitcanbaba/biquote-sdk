@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "biquote"
+version = "0.2.0"
+description = "Free real-time market data client - forex, crypto, gold, index CFDs and an economic calendar from a MetaTrader 5 feed. No API key required."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["requests>=2.25"]
+keywords = [
+  "forex", "forex-api", "market-data", "metatrader", "mt5",
+  "crypto", "gold", "economic-calendar", "real-time", "ohlc",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+
+[project.urls]
+Homepage = "https://biquote.io"
+Documentation = "https://biquote.io/docs/"
+Repository = "https://github.com/halitcanbaba/biquote-sdk"
+Issues = "https://github.com/halitcanbaba/biquote-sdk/issues"
+Changelog = "https://github.com/halitcanbaba/biquote-sdk/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["biquote"]

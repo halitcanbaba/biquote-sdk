@@ -1,0 +1,18 @@
+{
+  "name": "biquote",
+  "version": "0.2.0",
+  "description": "Free real-time market data client — forex, crypto, gold, index CFDs and an economic calendar from a MetaTrader 5 feed. No API key required.",
+  "keywords": [
+    "forex", "forex-api", "market-data", "metatrader", "mt5",
+    "crypto", "gold", "economic-calendar", "real-time", "free-api", "ohlc"
+  ],
+  "homepage": "https://biquote.io",
+  "bugs": { "url": "https://github.com/halitcanbaba/biquote-sdk/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/halitcanbaba/biquote-sdk.git", "directory": "javascript" },
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "README.md"],
+  "engines": { "node": ">=18" }
+}
