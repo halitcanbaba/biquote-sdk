@@ -59,21 +59,30 @@ real volume. Use `mid` (or `bid`/`ask`). Every client method that returns a
 tick says so in its docstring, and it is the single most common mistake people
 make with this API.
 
-**Quotes expire when the market closes.** `tick()` raises after five minutes
-without a tick, which for forex means all weekend and for equities means most
-of the day. That is deliberate: a trading client should never be handed a
-stale price silently. When you want the last known quote anyway — a dashboard,
-a landing page — ask for it explicitly:
+**Markets close, and a closed market is not an error.** Forex stops quoting
+from Friday night to Sunday night; equities stop for most of every day. You get
+the last known price back, along with an explicit verdict — so check it before
+showing a number as current:
 
 ```python
-eur = bq.tick("EURUSD", allow_stale=True)
-if eur["stale"]:
+eur = bq.tick("EURUSD")
+if eur["marketState"] == "closed":
     print("market closed, last price", eur["mid"], "age", eur["quoteAgeSeconds"], "s")
+else:
+    print(eur["mid"], f"{eur['dayDiffPercent']:+.2f}%")
 ```
 
-The same applies to the symbol list. `live_only=True` means "quoting this
-second" and empties out over a weekend; use `quoted_within_days=7` for
-anything that has to stay stable.
+`marketState`, `stale` and `quoteAgeSeconds` are on every response, live or
+not. Hide the day change while the market is shut: it belongs to a session that
+has already ended.
+
+Writing a trading client, where acting on a stale price is worse than acting on
+none? Pass `allow_stale=False` and you get the strict behaviour instead — an
+error as soon as a quote is over five minutes old.
+
+The same distinction applies to the symbol list. `live_only=True` means
+"quoting this second" and empties out over a weekend; use
+`quoted_within_days=7` for anything that has to stay stable.
 
 ## Real-time streaming
 

@@ -16,7 +16,7 @@ from typing import Any, Iterable, Optional
 import requests
 
 __all__ = ["Biquote", "BiquoteError"]
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 _DEFAULT_BASE = "https://biquote.io"
 
@@ -48,22 +48,34 @@ class Biquote:
         return r.json()
 
     # ── ticks ────────────────────────────────────────────────────────
-    def tick(self, symbol: str, allow_stale: bool = False) -> dict:
-        """Latest tick. Use ``mid`` as the price — ``last``/``volume`` are always 0.
+    def tick(self, symbol: str, allow_stale: Optional[bool] = None) -> dict:
+        """Latest quote. Use ``mid`` as the price — ``last``/``volume`` are always 0.
 
-        Raises :class:`BiquoteError` once the market closes and the quote
-        expires. With ``allow_stale=True`` you get the last known quote
-        instead, and the response carries ``stale`` and ``quoteAgeSeconds``
-        so you can label it rather than pass it off as live.
+        A closed market returns its last known price rather than raising, so
+        check the state before showing a number as current::
+
+            t = bq.tick("EURUSD")
+            if t["marketState"] == "closed":
+                show(t["mid"], "market closed")
+            else:
+                show(t["mid"], f"{t['dayDiffPercent']:+.2f}%")
+
+        ``marketState`` (``"open"``/``"closed"``), ``stale`` and
+        ``quoteAgeSeconds`` are on every response, live or not.
+
+        Pass ``allow_stale=False`` for the strict behaviour — raises
+        :class:`BiquoteError` as soon as a quote is over five minutes old,
+        which is what a trading client wants. Either way it raises for an
+        unknown symbol, or one that has not quoted in over seven days.
         """
-        params = {"allowStale": "true"} if allow_stale else None
+        params = None if allow_stale is None else {"allowStale": str(allow_stale).lower()}
         return self._get(f"/api/{symbol.upper()}", params=params)
 
-    def latest(self, symbols: Iterable[str], allow_stale: bool = False) -> dict:
-        """Latest ticks for up to 100 symbols in one request, keyed by symbol."""
+    def latest(self, symbols: Iterable[str], allow_stale: Optional[bool] = None) -> dict:
+        """Latest quotes for up to 100 symbols in one request, keyed by symbol."""
         params = [("symbols", s.upper()) for s in symbols]
-        if allow_stale:
-            params.append(("allowStale", "true"))
+        if allow_stale is not None:
+            params.append(("allowStale", str(allow_stale).lower()))
         return self._get("/api/latest", params=params)
 
     def ohlc(self, symbol: str, interval: str = "1h", limit: int = 100,

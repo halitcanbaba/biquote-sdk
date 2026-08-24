@@ -28,18 +28,27 @@ export class Biquote {
     }
 
     /**
-     * Latest tick for one symbol. Use `mid` as the price — `last`/`volume` are
-     * always 0 on a CFD feed.
+     * Latest quote for one symbol. Use `mid` as the price — `last`/`volume`
+     * are always 0 on a CFD feed.
      *
-     * Throws once the market closes and the quote expires. Pass
-     * `{ allowStale: true }` to get the last known quote instead; the response
-     * then carries `stale` and `quoteAgeSeconds` so you can label it.
+     * When the market is closed you get the last known price, not an error.
+     * Every response carries `marketState` ("open" | "closed"), `stale` and
+     * `quoteAgeSeconds`, so check one before showing a number as current:
+     *
+     *     const t = await bq.tick("EURUSD");
+     *     if (t.marketState === "closed") show(t.mid, "market closed");
+     *     else                            show(t.mid, `${t.dayDiffPercent}%`);
+     *
+     * Pass `{ allowStale: false }` for the strict behaviour — throws as soon
+     * as a quote is over five minutes old, which is what a trading client
+     * wants. Either way it throws for an unknown symbol, or one that has not
+     * quoted in over seven days.
      */
     tick(symbol, { allowStale } = {}) {
         return this.#get(`/api/${encodeURIComponent(symbol.toUpperCase())}`, { allowStale });
     }
 
-    /** Latest ticks for up to 100 symbols in one request, keyed by symbol. */
+    /** Latest quotes for up to 100 symbols in one request, keyed by symbol. */
     latest(symbols, { allowStale } = {}) {
         return this.#get("/api/latest", { symbols: symbols.map(s => s.toUpperCase()), allowStale });
     }

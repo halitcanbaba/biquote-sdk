@@ -1,6 +1,6 @@
 {
   "name": "biquote",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Free real-time market data client — forex, crypto, gold, index CFDs and an economic calendar from a MetaTrader 5 feed. No API key required.",
   "keywords": [
     "forex", "forex-api", "market-data", "metatrader", "mt5",

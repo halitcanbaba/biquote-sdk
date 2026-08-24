@@ -53,7 +53,9 @@ const crossed = price => (direction === "above" ? price >= level : price <= leve
 async function poll() {
     let tick;
     try {
-        tick = await bq.tick(symbol, { allowStale: true });
+        // A closed market returns its last price, which is what lets this keep
+        // watching over a weekend instead of erroring every poll.
+        tick = await bq.tick(symbol);
     } catch (err) {
         console.error(`[${new Date().toISOString()}] ${err.message}`);
         return;
@@ -61,7 +63,7 @@ async function poll() {
 
     const price = tick.mid || (tick.bid + tick.ask) / 2;
 
-    if (tick.stale) {
+    if (tick.marketState === "closed") {
         // Market shut. Say so once rather than every ten seconds.
         if (!poll.warnedStale) {
             const hours = Math.round(tick.quoteAgeSeconds / 3600);

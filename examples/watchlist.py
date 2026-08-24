@@ -2,8 +2,8 @@
 
     python watchlist.py EURUSD XAUUSD BTCUSD USDTRY
 
-Uses allow_stale so the table still shows prices when a market is shut, and
-labels those rows rather than passing them off as live.
+Closed markets still show a price — the API returns the last one — so the rows
+get labelled rather than passed off as live.
 
 No API key needed:  pip install biquote
 """
@@ -40,7 +40,7 @@ def render(rows: dict) -> None:
             continue
 
         price = tick["mid"] or (tick["bid"] + tick["ask"]) / 2
-        stale = tick.get("stale", False)
+        stale = tick.get("marketState") == "closed"
         change = tick["dayDiffPercent"]
 
         # ANSI colour, but only for a live quote — a green +1.2% next to a
@@ -70,7 +70,8 @@ def main() -> int:
         while True:
             try:
                 # One request for the whole list, not one per symbol.
-                ticks = bq.latest(symbols, allow_stale=True)
+                # Closed markets come back with their last price.
+                ticks = bq.latest(symbols)
             except BiquoteError as err:
                 print(f"api error: {err}", file=sys.stderr)
                 time.sleep(REFRESH_SECONDS)

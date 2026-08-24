@@ -13,11 +13,17 @@ export interface BiquoteTick {
     direction: "UP" | "DOWN" | "FLAT" | string;
     dayDiffPercent: number;
     timestamp: string;
+    /** MetaTrader's native format. NOT reliably parseable by `new Date()` — parse `timestamp`. */
+    time?: string;
     source: string;
-    /** Only present when fetched with `allowStale` — true once the quote is over 5 minutes old. */
-    stale?: boolean;
-    /** Only present when fetched with `allowStale` — seconds since the quote was taken. */
-    quoteAgeSeconds?: number;
+    /** "open" while the symbol is quoting, "closed" once it has stopped. Always present. */
+    marketState: "open" | "closed";
+    /** True once the quote is over 5 minutes old. Always present. */
+    stale: boolean;
+    /** Seconds since the quote was taken. 0 while live. Always present. */
+    quoteAgeSeconds: number;
+    /** When the quote was taken. Always present. */
+    lastQuoteAt: string;
 }
 
 export interface BiquoteBar {

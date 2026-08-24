@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.3.0 — 2026-08-24
+
+**A closed market is no longer an error.**
+
+`tick()` and `latest()` now return the last known price when a market is shut,
+instead of raising. Forex stops quoting from Friday night to Sunday night and
+equities stop for most of every day; 97% of weekend requests to the underlying
+endpoint used to fail.
+
+**Changed**
+
+- `marketState` (`"open"` | `"closed"`), `stale`, `quoteAgeSeconds` and
+  `lastQuoteAt` are now on **every** tick response, live or not. In 0.2.0 they
+  appeared only when you passed `allowStale`, which meant `if "stale" in tick`
+  worked as a proxy for "I asked for stale data". **That check is no longer
+  meaningful** — read `marketState` instead.
+- `allow_stale` / `allowStale` now defaults to the server's setting rather than
+  `False`. Pass it explicitly as `False` for the strict behaviour: an error as
+  soon as a quote is over five minutes old, which is what a trading client
+  wants.
+- An error still means an unknown symbol, or one that has not quoted in over
+  seven days — at that age it is a delisted instrument, not a closed market.
+
+**Notes**
+
+- The SignalR hub seeds a subscription with the last known quote and sends a
+  `ReceiveSubscriptionState` message distinguishing `open` / `closed` /
+  `unknown`. Previously a weekend subscriber received nothing at all, which was
+  also what a misspelled symbol looked like.
+
 ## 0.2.0 — 2026-08-24
 
 First release from this repository. `0.1.0` pointed its `repository` metadata
