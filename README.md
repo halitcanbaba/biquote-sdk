@@ -101,6 +101,27 @@ await conn.invoke("Subscribe", "EURUSD");
 
 Streaming is unmetered — it does not count against the request limit.
 
+## Demo trading
+
+Both clients can open a virtual margin account on the same live prices: market,
+limit and stop orders, stop loss and take profit, partial close, margin and
+stop-out. No signup, no real money.
+
+```python
+acct = bq.create_demo_account(balance=10_000, leverage=100, stop_out_level=50)
+acct.buy("XAUUSD", 0.1, stop_loss=3500, take_profit=3800)
+print(acct.summary())        # balance, equity, margin, marginLevel
+```
+
+```js
+const acct = await bq.createDemoAccount({ balance: 10000, leverage: 100 });
+await acct.sell("EURUSD", 0.5, { type: "limit", price: 1.12 });
+```
+
+`acct.key` is shown once and is the account; store it and reopen with
+`demo_account(key)` / `demoAccount(key)`. Rules and limits:
+[docs](https://biquote.io/docs/#demo-trading).
+
 ## Examples
 
 - [`examples/watchlist.py`](examples/watchlist.py) — a terminal watchlist that
@@ -109,6 +130,8 @@ Streaming is unmetered — it does not count against the request limit.
   candles to CSV
 - [`examples/gold-alert.js`](examples/gold-alert.js) — stream gold and fire
   when it crosses a level
+- [`examples/demo-trade.py`](examples/demo-trade.py) — open a demo account,
+  buy gold with a stop and a target, watch the margin, close it
 
 ## Reference
 

@@ -29,6 +29,27 @@ const live = await bq.symbols({ liveOnly: true });
 const events = await bq.calendar({ importance: "high", countries: "US,EU,GB" });
 ```
 
+## Demo trading
+
+Virtual margin accounts marked to the same live prices. No signup, no real money.
+
+```js
+const acct = await bq.createDemoAccount({ balance: 10000, leverage: 100, stopOutLevel: 50 });
+console.log(acct.key);                     // shown once: store it, it is the account
+
+const { position } = await acct.buy("XAUUSD", 0.1, { stopLoss: 3500, takeProfit: 3800 });
+await acct.sell("EURUSD", 0.5, { type: "limit", price: 1.12 });   // pending order
+
+console.log(await acct.summary());         // balance, equity, margin, marginLevel
+await acct.close(position.id, { volume: 0.05 });                  // partial close
+console.log(await acct.history());
+
+// later, from the stored key
+const same = bq.demoAccount(process.env.BIQUOTE_DEMO_KEY);
+```
+
+A refused request throws `BiquoteError` with a `code` (`insufficient_margin`, `market_closed`, `invalid_volume` ...). Lot sizes come from the broker where known: check `acct.instrument("UKOIL")` before sizing a trade. Full rules: [docs](https://biquote.io/docs/#demo-trading).
+
 ## Streaming
 
 For push updates skip polling entirely — the SignalR hub at

@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.0 — 2026-11-27
+
+**Demo trading.** Virtual margin accounts marked to the live feed: market,
+limit and stop orders, stop loss and take profit, partial close, margin and
+stop-out. No signup and no real money.
+
+**Added**
+
+- `createDemoAccount()` / `create_demo_account()` opens an account with the
+  balance, leverage and stop-out level you choose and returns a `DemoAccount`.
+  Its `key` is shown once and is the account; reopen it later with
+  `demoAccount(key)` / `demo_account(key)`.
+- `DemoAccount`: `summary`, `update`, `reset`, `delete`, `buy`, `sell`,
+  `order`, `orders`, `modifyOrder`, `cancelOrder`, `positions`,
+  `modifyPosition`, `close`, `closeAll`, `history`, `instrument` (snake_case
+  in Python).
+- `BiquoteError` now carries `code` and `detail` when the API sends them
+  (`insufficient_margin`, `market_closed`, `invalid_volume` ...).
+- JavaScript: errors are now `BiquoteError` (a subclass of `Error`, same
+  message as before) with `status`, `path`, `code` and `detail`.
+
+**Notes**
+
+- Live account events (`ReceiveTrade`, `ReceiveAccount`) are on the SignalR
+  hub via `SubscribeAccount(accountKey)`; these clients are REST only.
+- Accounts are in USD, hedged, with no swap, commission or slippage. An
+  account unused for 30 days is deleted.
+
 ## 0.3.0 — 2026-08-24
 
 **A closed market is no longer an error.**
