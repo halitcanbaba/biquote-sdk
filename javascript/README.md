@@ -37,7 +37,7 @@ Virtual margin accounts marked to the same live prices. No signup, no real money
 const acct = await bq.createDemoAccount({ balance: 10000, leverage: 100, stopOutLevel: 50 });
 console.log(acct.key);                     // shown once: store it, it is the account
 
-const { position } = await acct.buy("XAUUSD", 0.1, { stopLoss: 3500, takeProfit: 3800 });
+const { position } = await acct.buy("XAUUSD", 0.1, { stopLoss: 3000, takeProfit: 4500 });
 await acct.sell("EURUSD", 0.5, { type: "limit", price: 1.12 });   // pending order
 
 console.log(await acct.summary());         // balance, equity, margin, marginLevel

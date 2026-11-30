@@ -190,7 +190,7 @@ class Biquote:
 
             acct = bq.create_demo_account(balance=10_000, leverage=100, stop_out_level=50)
             print(acct.key)          # shown once - store it, it IS the account
-            acct.buy("XAUUSD", 0.1, stop_loss=3500, take_profit=3800)
+            acct.buy("XAUUSD", 0.1, stop_loss=3000, take_profit=4500)
 
         Defaults: balance 10,000 USD, leverage 1:100, stop-out at 50% margin
         level, margin call at 100%. At most 20 accounts per IP per day.

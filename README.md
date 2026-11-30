@@ -109,7 +109,7 @@ stop-out. No signup, no real money.
 
 ```python
 acct = bq.create_demo_account(balance=10_000, leverage=100, stop_out_level=50)
-acct.buy("XAUUSD", 0.1, stop_loss=3500, take_profit=3800)
+acct.buy("XAUUSD", 0.1, stop_loss=3000, take_profit=4500)
 print(acct.summary())        # balance, equity, margin, marginLevel
 ```
 

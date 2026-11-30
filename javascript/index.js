@@ -138,7 +138,7 @@ export class Biquote {
      *
      *     const acct = await bq.createDemoAccount({ balance: 10000, leverage: 100, stopOutLevel: 50 });
      *     console.log(acct.key);            // shown once — store it, it IS the account
-     *     await acct.buy("XAUUSD", 0.1, { stopLoss: 3500, takeProfit: 3800 });
+     *     await acct.buy("XAUUSD", 0.1, { stopLoss: 3000, takeProfit: 4500 });
      *
      * Defaults: balance 10,000 USD, leverage 1:100, stop-out at 50% margin
      * level, margin call at 100%. At most 20 accounts per IP per day.
